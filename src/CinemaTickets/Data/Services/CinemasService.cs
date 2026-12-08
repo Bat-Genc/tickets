@@ -3,43 +3,49 @@ using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Data.Services
 {
-    public class CinemasService:ICinemasService
+    public class CinemasService : ICinemasService
     {
         private readonly ApplicationDbContext _db;
+
         public CinemasService(ApplicationDbContext db)
         {
             _db = db;
         }
+
         public async Task<IEnumerable<Cinema>> GetAll()
         {
-            var allCinemas = await _db.Cinemas.ToListAsync();
-            return allCinemas;
-        }
-        public void Add(Cinema cinema)
-        {
-            _db.Cinemas.Add(cinema);
-            _db.SaveChanges();
+            return await _db.Cinemas.ToListAsync();
         }
 
-        public async Task Delete(int Id)
+        public async Task Add(Cinema cinema)
         {
-            var cinema = await _db.Cinemas.FirstOrDefaultAsync(n => n.Id == Id);
-            _db.Cinemas.Remove(cinema);
+            _db.Cinemas.Add(cinema);
             await _db.SaveChangesAsync();
         }
 
-
-
-        public async Task<Cinema> GetById(int id)
+        public async Task<bool> Delete(int id)
         {
-            var cinema = await _db.Cinemas.FirstOrDefaultAsync(x => x.Id == id);
-            return cinema;
+            var entity = await _db.Cinemas.FirstOrDefaultAsync(n => n.Id == id);
+            if (entity == null)
+            {
+                return false;
+            }
+
+            _db.Cinemas.Remove(entity);
+            await _db.SaveChangesAsync();
+            return true;
         }
 
-        public async Task<Cinema> Update(int Id, Cinema newCinema)
+        public async Task<Cinema?> GetById(int id)
         {
+            return await _db.Cinemas.FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task<Cinema> Update(int id, Cinema newCinema)
+        {
+            newCinema.Id = id;
             _db.Cinemas.Update(newCinema);
-            _db.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             return newCinema;
         }
     }

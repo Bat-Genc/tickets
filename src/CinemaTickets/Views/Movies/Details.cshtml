@@ -1,0 +1,37 @@
+﻿@model Movie
+
+@{
+    ViewData["Title"] = "Movie details";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-2">
+        <h1>@Model.Name</h1>
+        <div class="row">
+            <div class="col-md-4">
+                <img src="@Model.ImageURL" class="img-fluid" alt="@Model.Name" />
+            </div>
+            <div class="col-md-8">
+                <p>@Model.Description</p>
+                <p><b>Cinema: </b>@Model.Cinema?.Name</p>
+                <p><b>Producer: </b>@Model.Producer?.FullName</p>
+                <p><b>Category: </b>@Model.MovieCategory</p>
+                <p><b>Price: </b>@Model.Price?.ToString("c")</p>
+                <p><b>Start Date: </b>@Model.StartDate.ToString("dd MMM yy")</p>
+                <p><b>End Date: </b>@Model.EndDate.ToString("dd MMM yy")</p>
+                <p>
+                    <b>Actors: </b>
+                    @if (Model.Actors_Movies == null || !Model.Actors_Movies.Any())
+                    {
+                        <span>-</span>
+                    }
+                    else
+                    {
+                        @string.Join(", ", Model.Actors_Movies.Select(am => am.Actor?.FullName))
+                    }
+                </p>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" asp-action="Index">Back to list</a>
+    </div>
+</div>

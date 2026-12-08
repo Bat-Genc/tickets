@@ -1,73 +1,88 @@
-﻿using cinemaTickets.Data;
-using cinemaTickets.Data.Services;
+﻿using cinemaTickets.Data.Services;
 using cinemaTickets.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Controllers
 {
     public class ActorsController : Controller
     {
         private readonly IActorsService _service;
+
         public ActorsController(IActorsService service)
         {
             _service = service;
         }
-        public async Task <IActionResult> Index()
+
+        public async Task<IActionResult> Index()
         {
-            var allActors = await _service.GetAll();
-            return View(allActors);
+            var all = await _service.GetAll();
+            return View(all);
         }
+
         public IActionResult Create()
         {
             return View();
         }
 
         [HttpPost]
-        public IActionResult Create([Bind("FullName,ProfilePictureURL,Bio")] Actor actor)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("FullName,ProfilePictureURL,Bio")] Actor actor)
         {
             if (!ModelState.IsValid)
             {
                 return View(actor);
             }
-            _service.Add(actor);
-            return RedirectToAction("Index");
+
+            await _service.Add(actor);
+            return RedirectToAction(nameof(Index));
         }
-        public async Task <IActionResult> Details(int id)
+
+        public async Task<IActionResult> Details(int id)
         {
-            var actorDetails=await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
-        public async Task<IActionResult>Edit (int id)
+
+        public async Task<IActionResult> Edit(int id)
         {
-            var actorDetails = await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
-        
+
         [HttpPost]
-        public IActionResult Edit(int id,[Bind("Id,FullName,ProfilePictureURL,Bio")] Actor actor)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,FullName,ProfilePictureURL,Bio")] Actor actor)
         {
+            if (id != actor.Id)
+            {
+                return View("NotFound");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(actor);
             }
-            _service.Update(id,actor);
-            return RedirectToAction("Index");
+
+            await _service.Update(id, actor);
+            return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> Delete(int id)
         {
-            var actorDetails = await _service.GetById(id);
-            if (actorDetails == null) { return View("NotFound"); }
-            return View(actorDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
-        [HttpPost,ActionName("Delete")]
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-        
-            await _service.Delete(id);
-            return RedirectToAction("Index");
+            var deleted = await _service.Delete(id);
+            if (!deleted) { return View("NotFound"); }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

@@ -3,43 +3,49 @@ using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Data.Services
 {
-    public class ProducersService:IProducersService
+    public class ProducersService : IProducersService
     {
         private readonly ApplicationDbContext _db;
+
         public ProducersService(ApplicationDbContext db)
         {
             _db = db;
         }
+
         public async Task<IEnumerable<Producer>> GetAll()
         {
-            var allProducers = await _db.Producers.ToListAsync();
-            return allProducers;
-        }
-        public void Add(Producer producer)
-        {
-            _db.Producers.Add(producer);
-            _db.SaveChanges();
+            return await _db.Producers.ToListAsync();
         }
 
-        public async Task Delete(int Id)
+        public async Task Add(Producer producer)
         {
-            var producer = await _db.Actors.FirstOrDefaultAsync(n => n.Id == Id);
-            _db.Actors.Remove(producer);
+            _db.Producers.Add(producer);
             await _db.SaveChangesAsync();
         }
 
-
-
-        public async Task<Producer> GetById(int id)
+        public async Task<bool> Delete(int id)
         {
-            var producer = await _db.Producers.FirstOrDefaultAsync(x => x.Id == id);
-            return producer;
+            var entity = await _db.Producers.FirstOrDefaultAsync(n => n.Id == id);
+            if (entity == null)
+            {
+                return false;
+            }
+
+            _db.Producers.Remove(entity);
+            await _db.SaveChangesAsync();
+            return true;
         }
 
-        public async Task<Producer> Update(int Id, Producer newProducer)
+        public async Task<Producer?> GetById(int id)
         {
+            return await _db.Producers.FirstOrDefaultAsync(x => x.Id == id);
+        }
+
+        public async Task<Producer> Update(int id, Producer newProducer)
+        {
+            newProducer.Id = id;
             _db.Producers.Update(newProducer);
-            _db.SaveChangesAsync();
+            await _db.SaveChangesAsync();
             return newProducer;
         }
     }

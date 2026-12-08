@@ -1,73 +1,88 @@
-﻿using cinemaTickets.Data;
-using cinemaTickets.Data.Services;
+﻿using cinemaTickets.Data.Services;
 using cinemaTickets.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace cinemaTickets.Controllers
 {
     public class ProducersController : Controller
     {
         private readonly IProducersService _service;
-        public ProducersController(IProducersService db)
+
+        public ProducersController(IProducersService service)
         {
-            _service = db;
+            _service = service;
         }
+
         public async Task<IActionResult> Index()
         {
-            var allProducers = await _service.GetAll();
-            return View(allProducers);
+            var all = await _service.GetAll();
+            return View(all);
         }
+
         public IActionResult Create()
         {
             return View();
         }
 
         [HttpPost]
-        public IActionResult Create([Bind("FullName,ProfilePictureURL,Bio")] Producer producer)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("FullName,ProfilePictureURL,Bio")] Producer producer)
         {
             if (!ModelState.IsValid)
             {
                 return View(producer);
             }
-            _service.Add(producer);
-            return RedirectToAction("Index");
+
+            await _service.Add(producer);
+            return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> Details(int id)
         {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
+
         public async Task<IActionResult> Edit(int id)
         {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
 
         [HttpPost]
-        public IActionResult Edit(int id, [Bind("Id,FullName,ProfilePictureURL,Bio")] Producer producer)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,FullName,ProfilePictureURL,Bio")] Producer producer)
         {
+            if (id != producer.Id)
+            {
+                return View("NotFound");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(producer);
             }
-            _service.Update(id, producer);
-            return RedirectToAction("Index");
+
+            await _service.Update(id, producer);
+            return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> Delete(int id)
         {
-            var producerDetails = await _service.GetById(id);
-            if (producerDetails == null) { return View("NotFound"); }
-            return View(producerDetails);
+            var details = await _service.GetById(id);
+            if (details == null) { return View("NotFound"); }
+            return View(details);
         }
+
         [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-
-            await _service.Delete(id);
-            return RedirectToAction("Index");
+            var deleted = await _service.Delete(id);
+            if (!deleted) { return View("NotFound"); }
+            return RedirectToAction(nameof(Index));
         }
     }
 }
